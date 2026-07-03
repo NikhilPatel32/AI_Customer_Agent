@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ShopNow Support</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --card: #171a23;
+    --card-2: #1d2130;
+    --accent: #4f8cff;
+    --accent-live: #ff4f4f;
+    --green: #35c98c;
+    --amber: #f0b93a;
+    --text: #e8e9ed;
+    --muted: #8a8f9c;
+    --border: #262a35;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 32px 16px;
+  }
+  .wrap {
+    max-width: 920px;
+    margin: 0 auto;
+  }
+  header { margin-bottom: 20px; }
+  header h1 { font-size: 22px; margin: 0 0 4px; }
+  header .sub { color: var(--muted); font-size: 13px; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  @media (max-width: 760px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+  }
+
+  label { font-size: 12px; color: var(--muted); display: block; margin-bottom: 6px; }
+  input {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #10131a;
+    color: var(--text);
+    font-size: 14px;
+    margin-bottom: 16px;
+  }
+
+  .warn {
+    background: #3a2b12;
+    color: #f0c674;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 12px;
+    margin-bottom: 16px;
+    display: none;
+  }
+
+  .call-row { display: flex; justify-content: center; margin-bottom: 18px; }
+  .call-btn {
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    border: none;
+    background: var(--accent);
+    color: white;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.15s ease, background 0.2s ease;
+  }
+  .call-btn:hover { transform: scale(1.04); }
+  .call-btn.active { background: var(--accent-live); animation: pulse 1.6s infinite; }
+  .call-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(255,79,79,0.5); }
+    70% { box-shadow: 0 0 0 16px rgba(255,79,79,0); }
+    100% { box-shadow: 0 0 0 0 rgba(255,79,79,0); }
+  }
+
+  .status {
+    text-align: center;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 18px;
+    min-height: 18px;
+  }
+
+  .transcript {
+    border-top: 1px solid var(--border);
+    padding-top: 14px;
+    max-height: 340px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .bubble {
+    max-width: 85%;
+    padding: 9px 13px;
+    border-radius: 12px;
+    font-size: 13.5px;
+    line-height: 1.4;
+  }
+  .bubble.you { align-self: flex-end; background: var(--accent); color: white; }
+  .bubble.agent { align-self: flex-start; background: var(--card-2); color: var(--text); }
+  .bubble.system { align-self: center; background: transparent; color: var(--muted); font-size: 12px; font-style: italic; }
+
+  /* Insights panel */
+  .panel-title { font-size: 13px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 14px; }
+  .empty-hint { color: var(--muted); font-size: 13px; }
+
+  .info-block { margin-bottom: 18px; }
+  .info-block h3 { font-size: 12px; color: var(--muted); margin: 0 0 8px; text-transform: uppercase; letter-spacing: 0.03em; }
+  .info-row { display: flex; justify-content: space-between; font-size: 13.5px; padding: 4px 0; border-bottom: 1px solid var(--border); }
+  .info-row:last-child { border-bottom: none; }
+  .info-row .k { color: var(--muted); }
+  .info-row .v { font-weight: 500; text-align: right; }
+
+  .badges { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+  .badge { padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600; }
+  .badge.intent { background: rgba(79,140,255,0.15); color: var(--accent); }
+  .badge.sentiment-neutral { background: rgba(138,143,156,0.15); color: var(--muted); }
+  .badge.sentiment-positive { background: rgba(53,201,140,0.15); color: var(--green); }
+  .badge.sentiment-negative { background: rgba(240,185,58,0.15); color: var(--amber); }
+  .badge.sentiment-angry { background: rgba(255,79,79,0.15); color: var(--accent-live); }
+
+  .escalation-banner {
+    background: rgba(255,79,79,0.12);
+    border: 1px solid rgba(255,79,79,0.35);
+    color: #ff9a9a;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 12.5px;
+    margin-bottom: 18px;
+    display: none;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>AI Voice Agent Support</h1>
+    <div class="sub">Browser-based voice agent — click Call Agent and talk, no phone number needed.</div>
+  </header>
+
+  <div class="grid">
+
+    
+    <div class="card">
+      <div id="browserWarn" class="warn">
+        Speech recognition isn't supported in this browser. Please use Chrome or Edge.
+      </div>
+
+      <label for="phone">Customer phone (seeded test customer: 9999999999)</label>
+      <input id="phone" type="text" value="9999999999" />
+
+      <div class="call-row">
+        <button id="callBtn" class="call-btn">Call<br/>Agent</button>
+      </div>
+
+      <div id="status" class="status">Not connected</div>
+
+      <div id="transcript" class="transcript"></div>
+    </div>
+
+    
+    <div class="card">
+      <p class="panel-title">Live Call Insights</p>
+
+      <div id="escalationBanner" class="escalation-banner">
+        This call has been flagged for escalation to a human agent.
+      </div>
+
+      <div id="insightsEmpty" class="empty-hint">Start a call to see live intent, sentiment, and order context here.</div>
+
+      <div id="insightsBody" style="display:none;">
+        <div class="badges">
+          <span id="intentBadge" class="badge intent">intent: —</span>
+          <span id="sentimentBadge" class="badge sentiment-neutral">sentiment: —</span>
+        </div>
+
+        <div class="info-block" id="customerBlock" style="display:none;">
+          <h3>Customer</h3>
+          <div class="info-row"><span class="k">Name</span><span class="v" id="custName">—</span></div>
+          <div class="info-row"><span class="k">Phone</span><span class="v" id="custPhone">—</span></div>
+          <div class="info-row"><span class="k">Email</span><span class="v" id="custEmail">—</span></div>
+        </div>
+
+        <div class="info-block" id="orderBlock" style="display:none;">
+          <h3>Order on file</h3>
+          <div class="info-row"><span class="k">Order #</span><span class="v" id="orderNumber">—</span></div>
+          <div class="info-row"><span class="k">Product</span><span class="v" id="orderProduct">—</span></div>
+          <div class="info-row"><span class="k">Status</span><span class="v" id="orderStatus">—</span></div>
+          <div class="info-row"><span class="k">Amount</span><span class="v" id="orderAmount">—</span></div>
+        </div>
+
+        <div class="info-block" id="toolBlock" style="display:none;">
+          <h3 id="toolTitle">Tool result</h3>
+          <pre id="toolResult" style="font-size:12px; color:var(--muted); white-space:pre-wrap; margin:0;"></pre>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const SpeechRecognitionImpl = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  const phoneInput = document.getElementById("phone");
+  const callBtn = document.getElementById("callBtn");
+  const statusEl = document.getElementById("status");
+  const transcriptEl = document.getElementById("transcript");
+  const browserWarn = document.getElementById("browserWarn");
+
+  const escalationBanner = document.getElementById("escalationBanner");
+  const insightsEmpty = document.getElementById("insightsEmpty");
+  const insightsBody = document.getElementById("insightsBody");
+  const intentBadge = document.getElementById("intentBadge");
+  const sentimentBadge = document.getElementById("sentimentBadge");
+  const customerBlock = document.getElementById("customerBlock");
+  const orderBlock = document.getElementById("orderBlock");
+  const toolBlock = document.getElementById("toolBlock");
+
+  if (!SpeechRecognitionImpl) {
+    browserWarn.style.display = "block";
+  }
+
+  let recognition = null;
+  let ws = null;
+  let callId = null;
+  let callActive = false;
+
+  function setStatus(text) {
+    statusEl.textContent = text;
+  }
+
+  function log(who, text) {
+    const bubble = document.createElement("div");
+    bubble.className = "bubble " + who;
+    bubble.textContent = text;
+    transcriptEl.appendChild(bubble);
+    transcriptEl.scrollTop = transcriptEl.scrollHeight;
+  }
+
+  function updateInsights(result) {
+    insightsEmpty.style.display = "none";
+    insightsBody.style.display = "block";
+
+    intentBadge.textContent = "intent: " + (result.intent || "unknown");
+
+    const sentiment = result.sentiment || "neutral";
+    sentimentBadge.textContent = "sentiment: " + sentiment;
+    sentimentBadge.className = "badge sentiment-" +
+      (["positive", "negative", "angry"].includes(sentiment) ? sentiment : "neutral");
+
+    if (result.customer) {
+      customerBlock.style.display = "block";
+      document.getElementById("custName").textContent = result.customer.name || "—";
+      document.getElementById("custPhone").textContent = result.customer.phone || "—";
+      document.getElementById("custEmail").textContent = result.customer.email || "—";
+    }
+
+    if (result.order) {
+      orderBlock.style.display = "block";
+      document.getElementById("orderNumber").textContent = result.order.order_number || "—";
+      document.getElementById("orderProduct").textContent = result.order.product_name || "—";
+      document.getElementById("orderStatus").textContent = result.order.status || "—";
+      document.getElementById("orderAmount").textContent =
+        result.order.amount != null ? ("₹" + result.order.amount) : "—";
+    }
+
+    if (result.tool_result) {
+      toolBlock.style.display = "block";
+      document.getElementById("toolTitle").textContent =
+        "Tool result" + (result.selected_tool ? " (" + result.selected_tool + ")" : "");
+      document.getElementById("toolResult").textContent = JSON.stringify(result.tool_result, null, 2);
+    }
+
+    escalationBanner.style.display = result.escalation_required ? "block" : "none";
+  }
+
+  function resetInsights() {
+    insightsEmpty.style.display = "block";
+    insightsBody.style.display = "none";
+    customerBlock.style.display = "none";
+    orderBlock.style.display = "none";
+    toolBlock.style.display = "none";
+    escalationBanner.style.display = "none";
+  }
+
+  async function startCall() {
+    const phone = phoneInput.value.trim();
+    if (!phone) {
+      alert("Enter a phone number.");
+      return;
+    }
+    if (!SpeechRecognitionImpl) {
+      setStatus("Speech recognition not supported in this browser.");
+      return;
+    }
+
+    callBtn.disabled = true;
+    setStatus("Starting call...");
+    resetInsights();
+
+    let data;
+    try {
+      const res = await fetch("/api/v1/calls", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone, language: "english" }),
+      });
+      data = await res.json();
+    } catch (e) {
+      setStatus("Could not reach the server. Is uvicorn running?");
+      callBtn.disabled = false;
+      return;
+    }
+
+    if (!data.success) {
+      setStatus(data.message || "Could not start call.");
+      callBtn.disabled = false;
+      return;
+    }
+
+    callId = data.call_id;
+    transcriptEl.innerHTML = "";
+    log("system", `Connected as ${data.customer.name} — call #${callId}`);
+
+    const wsProtocol = location.protocol === "https:" ? "wss" : "ws";
+    ws = new WebSocket(`${wsProtocol}://${location.host}/ws/${callId}`);
+
+    ws.onopen = () => {
+      callActive = true;
+      callBtn.innerHTML = "End<br/>Call";
+      callBtn.classList.add("active");
+      callBtn.disabled = false;
+      phoneInput.disabled = true;
+      startListening();
+    };
+
+    ws.onmessage = (event) => {
+      const result = JSON.parse(event.data);
+      log("agent", result.response);
+      updateInsights(result);
+      speak(result.response, () => {
+        if (result.escalation_required) {
+          setStatus("Connecting you to a human agent...");
+          log("system", "Escalated to a human agent.");
+          setTimeout(endCall, 2000);
+        } else if (callActive) {
+          startListening();
+        }
+      });
+    };
+
+    ws.onclose = () => {
+      if (callActive) endCall();
+    };
+
+    ws.onerror = () => {
+      setStatus("Connection error.");
+    };
+  }
+
+  function startListening() {
+    setStatus("Listening...");
+    recognition = new SpeechRecognitionImpl();
+    recognition.lang = "en-US";
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+
+    recognition.onresult = (event) => {
+      const transcript = event.results[0][0].transcript;
+      log("you", transcript);
+      setStatus("Thinking...");
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(transcript);
+      }
+    };
+
+    recognition.onerror = (event) => {
+      if (!callActive) return;
+      if (event.error === "no-speech") {
+        startListening();
+      } else if (event.error !== "aborted") {
+        setStatus("Mic error: " + event.error);
+      }
+    };
+
+    recognition.start();
+  }
+
+  function speak(text, onDone) {
+    setStatus("Agent speaking...");
+    speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.onend = onDone;
+    utterance.onerror = onDone;
+    speechSynthesis.speak(utterance);
+  }
+
+  function endCall() {
+    callActive = false;
+
+    if (recognition) {
+      recognition.onresult = null;
+      recognition.onerror = null;
+      recognition.abort();
+      recognition = null;
+    }
+    speechSynthesis.cancel();
+
+    if (ws) {
+      ws.onclose = null;
+      ws.close();
+      ws = null;
+    }
+
+    callBtn.innerHTML = "Call<br/>Agent";
+    callBtn.classList.remove("active");
+    callBtn.disabled = false;
+    phoneInput.disabled = false;
+    setStatus("Call ended.");
+  }
+
+  callBtn.addEventListener("click", () => {
+    if (callActive) {
+      endCall();
+    } else {
+      startCall();
+    }
+  });
+</script>
+</body>
+</html>

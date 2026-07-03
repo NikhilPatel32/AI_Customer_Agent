@@ -1,0 +1,46 @@
+from typing import AsyncIterator
+
+from langchain_core.messages import BaseMessage
+from langchain_groq import ChatGroq
+
+from app.ai.config import ai_settings
+from app.ai.llm.base import BaseLLM
+
+
+class GroqLLM(BaseLLM):
+
+    def __init__(self):
+
+        self.client = ChatGroq(
+            api_key=ai_settings.groq_api_key,
+            model=ai_settings.groq_model,
+            temperature=0.2,
+        )
+
+    def invoke(self, messages: list[BaseMessage]):
+
+        return self.client.invoke(messages)
+
+    async def ainvoke(self, messages: list[BaseMessage]):
+
+        return await self.client.ainvoke(messages)
+
+    async def astream(
+        self,
+        messages: list[BaseMessage],
+    ) -> AsyncIterator[str]:
+
+        async for chunk in self.client.astream(messages):
+
+            if chunk.content:
+                yield chunk.content
+
+    async def astructured(
+        self,
+        messages,
+        schema,
+    ):
+
+        structured = self.client.with_structured_output(schema)
+
+        return await structured.ainvoke(messages)
